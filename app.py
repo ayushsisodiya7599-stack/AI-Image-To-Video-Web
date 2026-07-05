@@ -140,7 +140,7 @@ class AnimateController:
         self.pipeline = pipeline
         print("done.")
 
-        return gr.Dropdown.update()
+        return gr.Dropdown()
 
     def update_pipeline_alpha(
         self,
@@ -152,7 +152,7 @@ class AnimateController:
         sampler_dropdown="DDIM",
     ):
         if lora_model_dropdown == "none":
-            return gr.Slider.update()
+            return gr.Slider()
 
         self.update_pipeline(
             stable_diffusion_dropdown=stable_diffusion_dropdown,
@@ -163,7 +163,7 @@ class AnimateController:
             sampler_dropdown=sampler_dropdown,
         )
 
-        return gr.Slider.update()
+        return gr.Slider()
 
 
     @torch.no_grad()
@@ -215,8 +215,7 @@ class AnimateController:
             f.write(json_str)
             f.write("\n\n")
             
-        return gr.Video.update(value=save_sample_path)
-        
+        return gr.Video(value=save_sample_path)
 
 controller = AnimateController()
 
@@ -278,9 +277,18 @@ def ui():
                     controller.refresh_stable_diffusion()
                     controller.refresh_personalized_model()
                     return [
-                        gr.Dropdown.update(choices=controller.stable_diffusion_list),
-                        gr.Dropdown.update(choices=controller.personalized_model_list),
-                        gr.Dropdown.update(choices=["none"] + controller.personalized_model_list)
+                        gr.Dropdown(
+                            choices=controller.stable_diffusion_list,
+                            value=controller.stable_diffusion_list[0]
+                        ),
+                        gr.Dropdown(
+                            choices=controller.personalized_model_list,
+                            value=controller.personalized_model_list[0] if controller.personalized_model_list else None
+                        ),
+                        gr.Dropdown(
+                            choices=["none"] + controller.personalized_model_list,
+                            value="none"
+                        )
                     ]
                 personalized_refresh_button.click(fn=update_personalized_model, inputs=[], outputs=[stable_diffusion_dropdown, base_model_dropdown, lora_model_dropdown])
 
@@ -293,7 +301,7 @@ def ui():
             prompt_textbox = gr.Textbox(label="Prompt", lines=2, value=default_prompt)
             negative_prompt_textbox = gr.Textbox(label="Negative prompt", lines=2, value=default_n_prompt)
 
-            with gr.Row().style(equal_height=False):
+            with gr.Row(equal_height=False):
                 with gr.Column():
                     with gr.Row():
                         sampler_dropdown = gr.Dropdown(label="Sampling method", choices=list(scheduler_dict.keys()), value=list(scheduler_dict.keys())[0])
@@ -307,7 +315,7 @@ def ui():
                     with gr.Row():
                         seed_textbox = gr.Textbox(label="Seed (-1 for random seed)", value=default_seed)
                         seed_button = gr.Button(value="\U0001F3B2", elem_classes="toolbutton")
-                        seed_button.click(fn=lambda: gr.Textbox.update(value=random.randint(1, 1e8)), inputs=[], outputs=[seed_textbox])
+                        seed_button.click(fn=lambda: gr.Textbox(value=str(random.randint(1, 100000000))), inputs=[], outputs=[seed_textbox])
             
                     generate_button = gr.Button(value="Generate", variant='primary')
                     
